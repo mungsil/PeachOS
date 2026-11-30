@@ -80,6 +80,9 @@ struct fat_directory_item
     uint32_t filesize;  
 }__attribute__((packed));
 
+// A structure for managing directory information
+// sector_pos: The staring position of the directory
+// ending_sector_pos: The ending position of the directory
 struct fat_directory
 {
     struct fat_directory_item* item;
@@ -88,6 +91,7 @@ struct fat_directory
     int ending_sector_pos;
 }
 
+// A structure that can represent either a file or a directory
 struct fat_item
 {
     union
@@ -99,10 +103,11 @@ struct fat_item
     FAT_ITEM_TYPE type;
 };
 
+// Represents an open file
 struct fat_item_descriptor
 {
     struct fat_item* item;
-    uint32_t pos;
+    uint32_t pos; // the current position in the file
 }
 
 struct fat_private
