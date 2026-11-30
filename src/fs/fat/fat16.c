@@ -10,11 +10,13 @@
 #define PEACHOS_FAT16_BAC_SECTOR 0xFF7
 #define PEACHOS_FAT16_UNUSED 0x00
 
+// Type of a FAT filesystem item: file or directory (for internal use)
 typedef unsigned int FAT_ITEM_TYPE;
 #define FAT_ITEM_TYPE_DIRECTORY 0
 #define FAT_ITEM_TYPE_FILE 1
 
-// Fat directory entry attributes bitmask
+// Bitmask Directory entry attributes
+// Directory entry stores metadata about a file or directory in FAT16.
 #define FAT_FILE_READ_ONLY 0x01
 #define FAT_FILE_HIDDEN 0x02
 #define FAT_FILE_SYSTEM 0x04
@@ -64,7 +66,7 @@ struct fat_h
 struct fat_directory_item
 {
     uint8_t filename[8];
-    uint8_t ext[8];
+    uint8_t ext[3];
     uint8_t attribute;
     uint8_t reserved;
     uint8_t creation_time_tenths_of_a_sec;
