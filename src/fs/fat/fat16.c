@@ -143,7 +143,10 @@ struct filesystem* fat16_init()
 
 static void fat16_init_private(struct disk* disk, struct fat_private* private)
 {
-    memset(private, 0, sizeof(fat_private));
+    // Initialize the private structure to 0
+    memset(private, 0, sizeof(struct fat_private));
+
+    // Create disk streams
     private->cluster_read_stream = diskstreamer_new(disk->id);
     private->fat_read_stream = diskstreamer_new(disk->id);
     private->directory_stream = diskstreamer_new(disk->id);
@@ -245,16 +248,19 @@ out:
     return res;
 }
 
-// Determine whether this filesystem can be used with the given disk.
+// Check whether the given disk contains a valid FAT16 filesystem.
 int fat16_resolve(struct disk* disk)
 {
     int res = 0;
+    // Initialize FAT16-specific data and associate it to the disk
+    // so that filesystem-related information can be accessed when needed.
     struct fat_private* fat_private = kzalloc(sizeof(struct fat_private));
     fat16_init_private(disk, fat_private);
 
     disk->fs_private = fat_private;
     disk->filesystem = &fat16_fs;
     
+    // create a stream for filesystem resolution.
     struct disk_stream* stream = diskstreamer_new(disk->id);
     if(!stream)
     {
@@ -262,12 +268,15 @@ int fat16_resolve(struct disk* disk)
         goto out;
     }
 
+    // The stream holds a reference to the disk associated with the given disk ID.
+    // Read the disk's header data into the FAT16 header structure.
     if (diskstreamer_read(stream, &fat_private->header, sizeof(fat_private->header)) != PEACHOS_ALL_OK)
     {
         res = -EIO;
 	goto out;
     } 
 
+    // fat filesystem specification에 나와있는 내용이래여
     if (fat_private->header.shared.extended_header.signature != 0x29)
     {
     	res = -EFSNOTUS;
