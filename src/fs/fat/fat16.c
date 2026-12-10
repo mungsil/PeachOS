@@ -208,6 +208,8 @@ int fat16_get_root_directory(struct disk* disk, struct fat_private* fat_private,
 {
     int res = 0;
     struct fat_header* primary_header = &fat_private->header.primary_header;
+    
+    // Equation used to calculate the root directory position
     int root_dir_sector_pos = (primary_header->fat_copies * primary_header->sectors_per_fat) + primary_header->reserved_sectors;
     int root_dir_entries = fat_private->header.primary_header.root_dir_entries;
     int root_dir_size = (root_dir_entries * sizeof(struct fat_directory_item));
@@ -227,12 +229,15 @@ int fat16_get_root_directory(struct disk* disk, struct fat_private* fat_private,
     }
 
     struct disk_stream* stream = fat_private->directory_stream;
+
+    // Move the stream position to the beginning of the root directory.
     if (diskstreamer_seek(stream, fat16_sector_to_absolute(disk, root_dir_sector_pos)) != PEACHOS_ALL_OK)
     {
         res = -EIO;
 	goto out;
     }
 
+    // Load the root directory entries from the disk into memory.
     if (diskstreamer_read(stream, dir, root_dir_size) != PEACHOS_ALL_OK)
     {
         res = -EIO;
